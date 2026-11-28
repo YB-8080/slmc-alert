@@ -4,7 +4,7 @@ Checks the official Apprentice Pharmacist page and sends email and personal What
 
 ## Current limitation
 
-As checked on 5 November 2026, [CallMeBot's free WhatsApp registration](https://www.callmebot.com/blog/free-api-whatsapp-messages/) says the bot is full. If you already have a key, use it; otherwise start with email and add WhatsApp when registration becomes available. This is a third-party personal messaging service, not Meta's official business API. This package cannot provide working WhatsApp delivery without a provider account/key. It does not use a paid Twilio account.
+As checked on 5 November 2026, [CallMeBot's free WhatsApp registration](https://www.callmebot.com/blog/free-api-whatsapp-messages/) says the bot is full. 
 
 ## Deploy on GitHub Actions
 
