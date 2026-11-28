@@ -1,6 +1,6 @@
 """SLMC monitor. Python 3.11+, standard library only."""
 import argparse
-import hashlib
+import time
 import json
 import os
 from pathlib import Path
@@ -63,6 +63,24 @@ def fetch():
         if len(body) > 2_000_000:
             raise ValueError('Page too large')
         return body.decode('utf-8', errors='replace')
+
+
+def check_status():
+    # Retry fetch/validation only; never repeat a notification here.
+    for attempt in range(3):
+        try:
+            return classify(fetch())
+        except Exception as exc:
+            safe_reasons = {
+                'Expected SLMC page not found',
+                'Application section missing; inspect website layout',
+                'Unexpected response type', 'Page too large',
+            }
+            reason = str(exc) if isinstance(exc, ValueError) and str(exc) in safe_reasons else type(exc).__name__
+            print('Check attempt %s/3 failed: %s' % (attempt + 1, reason), file=sys.stderr)
+            if attempt == 2:
+                raise
+            time.sleep(10 * (attempt + 1))
 
 
 def save(state):
@@ -163,7 +181,7 @@ def main():
     parser.add_argument('--test-alert', action='store_true', help='Send a clearly labelled setup test')
     args = parser.parse_args()
     if args.dry_run:
-        print('SLMC status:', classify(fetch()))
+        print('SLMC status:', check_status())
         return 0
     senders = channels()
     if args.test_alert:
@@ -179,7 +197,7 @@ def main():
     state = json.loads(STATE.read_text(encoding='utf-8')) if STATE.exists() else {'stable': 'closed', 'pending': []}
     failed = False
     try:
-        status = classify(fetch())
+        status = check_status()
         print('SLMC status:', status)
         advance(state, status)
     except Exception as exc:
